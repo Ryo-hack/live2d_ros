@@ -1,0 +1,18 @@
+services:
+  live2d_ros:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.melodic
+    image: live2d_ros:melodic
+    environment:
+      - CUBISM_SDK_ROOT=/opt/CubismNativeSamples
+      - DISPLAY=${DISPLAY:-}
+    volumes:
+      # Put the downloaded Cubism SDK next to this repo as ./CubismNativeSamples
+      - ./CubismNativeSamples:/opt/CubismNativeSamples:ro
+      - .:/catkin_ws/src/live2d_ros
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+    network_mode: host
+    stdin_open: true
+    tty: true
+    command: /bin/bash -c "source /opt/ros/melodic/setup.bash && cd /catkin_ws && exec bash"

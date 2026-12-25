@@ -1,0 +1,22 @@
+FROM ros:melodic-ros-base-bionic
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      build-essential cmake git \
+      libgl1-mesa-dev libglu1-mesa-dev libx11-dev libxext-dev \
+      libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev \
+      libasound2-dev libpulse-dev \
+      ros-melodic-roscpp ros-melodic-std-msgs \
+    && rm -rf /var/lib/apt/lists/*
+
+# Cubism SDK is NOT included (license). Mount it at /opt/CubismNativeSamples
+# and model resources under the catkin workspace as needed.
+ENV CUBISM_SDK_ROOT=/opt/CubismNativeSamples
+
+WORKDIR /catkin_ws
+RUN mkdir -p /catkin_ws/src
+COPY . /catkin_ws/src/live2d_ros
+RUN /bin/bash -c "source /opt/ros/melodic/setup.bash && cd /catkin_ws && catkin_make -DCUBISM_SDK_ROOT=\$CUBISM_SDK_ROOT" || \
+    echo "catkin_make failed (SDK missing is expected until mounted); image still usable for development"
+
+CMD ["/bin/bash"]
