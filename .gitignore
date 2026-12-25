@@ -1,0 +1,7 @@
+build/
+devel/
+install/
+log/
+*.moc3
+*.model3.json
+CubismNativeSamples*/

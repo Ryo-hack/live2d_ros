@@ -10,6 +10,7 @@
 #include "LAppLive2DManager.hpp"
 #include "LAppDefine.hpp"
 #include "LAppPal.hpp"
+#include "RosCommandQueue.hpp"
 
 USING_NS_CC;
 
@@ -162,6 +163,22 @@ bool SampleScene::init()
 void SampleScene::update(float delta)
 {
     Node::update(delta);
+
+    // Apply queued ROS commands on the render thread.
+    live2d_ros::Command cmd;
+    while (live2d_ros::RosCommandQueue::instance().pop(cmd))
+    {
+        LAppModel* model = LAppLive2DManager::GetInstance()->GetModel(0);
+        if (!model) continue;
+        if (cmd.type == live2d_ros::Command::Expression)
+        {
+            model->SetExpression(cmd.group.c_str());
+        }
+        else
+        {
+            model->StartMotion(cmd.group.c_str(), cmd.no, LAppDefine::PriorityForce);
+        }
+    }
 
     {
         auto winSize = Director::getInstance()->getWinSize();
